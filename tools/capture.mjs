@@ -19,7 +19,6 @@ const URLS = {
   'sermon-studio': 'https://sermon-studio.app/?lang=en',
   dutyplan: 'https://dutyplan.sermon-studio.app/?lang=en',
 };
-const DUTYPLAN_FILM_MS = 30000;
 const W = 1280, H = 800, SCALE = 0.5;
 
 const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
@@ -66,22 +65,29 @@ const recorder = app => {
 // Stills show the app's first screen, unless a setup step makes it more telling.
 const STILL_SETUP = {
   color: async () => { await space(); await sleep(1200); }, // idle screen is almost all black
-  // Follows the browser's language, so pick English; the film on the start page then shows a filled-in plan.
+  // Shows the start page's film at a filled-in draft.
   dutyplan: async () => {
-    await send('Runtime.evaluate', { expression: "localStorage.setItem('tp.lang', 'en')" });
-    await send('Page.reload'); await sleep(DUTYPLAN_FILM_MS);
+    await send('Runtime.evaluate', { awaitPromise: true, expression: `(async () => {
+      const v = document.querySelector('video');
+      v.pause(); v.currentTime = 46;
+      await new Promise(r => v.addEventListener('seeked', r, { once: true }));
+    })()` });
+    await sleep(500);
   },
 };
 
 const ANIMATED = {
-  // Start screen → a few colours → settings panel → back.
+  // A few colours → settings panel → back.
+  // Starts on a colour: the idle screen is almost all black.
   color: async ({ shot }) => {
-    await shot(1600);
+    await space(); await sleep(700);
     for (let i = 0; i < 5; i++) {
+      await shot(900);                     // settled colour
       await space();
       await sleep(120); await shot(120);   // mid-transition
-      await sleep(500); await shot(900);   // settled colour
+      await sleep(500);
     }
+    await shot(900);
     await click('#gear');
     await sleep(150); await shot(150);
     await sleep(600); await shot(2000);
