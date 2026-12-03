@@ -12,10 +12,14 @@
 const [shotsDir, frameDir, ...only] = process.argv.slice(2);
 const fs = await import('node:fs');
 
-const APPS = ['sermon-studio', 'chores', 'clock', 'whenever', 'time', 'runenavn', 'color', 'countdown', 'poengblokka'];
-const LARGE = ['sermon-studio', 'chores'];
+const APPS = ['sermon-studio', 'chores', 'dutyplan', 'clock', 'whenever', 'time', 'runenavn', 'color', 'countdown', 'poengblokka'];
+const LARGE = ['sermon-studio', 'chores', 'dutyplan'];
 // Apps not hosted at <app>.apphub.casa.
-const URLS = { 'sermon-studio': 'https://sermon-studio.app/?lang=en' };
+const URLS = {
+  'sermon-studio': 'https://sermon-studio.app/?lang=en',
+  dutyplan: 'https://dutyplan.sermon-studio.app/?lang=en',
+};
+const DUTYPLAN_FILM_MS = 30000;
 const W = 1280, H = 800, SCALE = 0.5;
 
 const list = await (await fetch('http://127.0.0.1:9222/json/list')).json();
@@ -62,6 +66,11 @@ const recorder = app => {
 // Stills show the app's first screen, unless a setup step makes it more telling.
 const STILL_SETUP = {
   color: async () => { await space(); await sleep(1200); }, // idle screen is almost all black
+  // Follows the browser's language, so pick English; the film on the start page then shows a filled-in plan.
+  dutyplan: async () => {
+    await send('Runtime.evaluate', { expression: "localStorage.setItem('tp.lang', 'en')" });
+    await send('Page.reload'); await sleep(DUTYPLAN_FILM_MS);
+  },
 };
 
 const ANIMATED = {

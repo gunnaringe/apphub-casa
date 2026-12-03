@@ -14,7 +14,7 @@ goes in `.assetsignore` (currently `tools/`, `LICENSE` and this file).
 
 ## Layout
 
-Featured apps first (Sermon Studio, Chores: full-width cards in
+Featured apps first (Sermon Studio, Chores, Dutyplan: full-width cards in
 `ul.apps.featured`, screenshot left on wide screens, a few `.points`), then
 grouped lists under `h2` headings (Everyday with Clock first, Fun & games),
 then About (free, fork or use the hosted ones, no ads or tracking, hobby
