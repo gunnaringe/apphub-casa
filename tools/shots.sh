@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerates shots/*.webp from the live apps.
+# Regenerates shots/*.webp from the live apps, then stamps index.html with
+# their hashes (tools/stamp.sh).
 #
 #   tools/shots.sh              # all apps
 #   tools/shots.sh color time   # just these
@@ -19,9 +20,10 @@ if [ ! -x "$WORK/venv/bin/python" ]; then
   "$WORK/venv/bin/pip" install -q pillow
 fi
 
-# Fresh profile each run so the apps start from their default settings.
+# Fresh profile each run so the apps start from their default settings, in
+# British English (24-hour clocks) whatever this machine's locale is (the apps follow the browser).
 rm -rf "$WORK/profile"
-"$CHROME" --headless=new --no-sandbox --hide-scrollbars --remote-debugging-port=9222 \
+LANG=en_GB.UTF-8 LANGUAGE=en_GB "$CHROME" --lang=en-GB --accept-lang=en-GB,en --headless=new --no-sandbox --hide-scrollbars --remote-debugging-port=9222 \
   --user-data-dir="$WORK/profile" about:blank >/dev/null 2>&1 &
 chrome=$!
 trap 'kill $chrome 2>/dev/null || true' EXIT
@@ -35,3 +37,5 @@ for dir in "$WORK"/frames/*/; do
     "$WORK/venv/bin/python" "$repo/tools/assemble.py" "$dir" "$repo/shots/$app-anim.webp"
   fi
 done
+
+"$repo/tools/stamp.sh"

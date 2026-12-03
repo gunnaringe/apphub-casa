@@ -9,10 +9,10 @@
 <meta property="og:url" content="https://apphub.casa/">
 <meta property="og:title" content="apphub.casa">
 <meta property="og:description" content="Small apps for family, church and office: Sermon Studio, Chores, Clock, Whenever and more.">
-<meta property="og:image" content="https://apphub.casa/shots/og.jpg">
+<meta property="og:image" content="https://apphub.casa/shots/og.jpg?v=96772a8a67">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="apphub.casa, with screenshots of Sermon Studio, Chores, Clock and Whenever">
+<meta property="og:image:alt" content="apphub.casa, with screenshots of Sermon Studio, Chores, Dutyplan and Clock">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
@@ -41,6 +41,7 @@
     --sermon:    light-dark(#4d7c0f, #a3e635);
     --whenever:  light-dark(#c026d3, #e879f9);
     --scores:    light-dark(#c2410c, #fb923c);
+    --duty:      light-dark(#4f46e5, #a5b4fc);
   }
 
   * { box-sizing: border-box; }
@@ -208,19 +209,28 @@
     z-index: 1;
     margin-top: 0.6rem;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.7rem;
+    align-items: flex-end;
+    gap: 0.7rem;
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     font-size: 0.775rem;
     color: var(--faint);
   }
-  /* Keeps a hostname and its language tag on the same line when the row wraps. */
-  .host {
+  /* One host per line; the source link sits beside the last one. */
+  .host-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  /* The tags drop under their hostname, together, only when there is no room beside it. */
+  .host, .tags {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
   }
+  .tags { flex-wrap: nowrap; }
   .hosts a {
     color: var(--faint);
     text-decoration: none;
@@ -229,7 +239,7 @@
   }
   .hosts a:hover { color: var(--accent); }
 
-  /* The app's source on GitHub, at the end of the host row. */
+  /* The app's source on GitHub, at the end of the last host row. */
   .hosts a.source {
     margin-left: auto;
     display: inline-flex;
@@ -248,7 +258,7 @@
     background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
-  /* Featured: the two bigger apps, full width above the groups. Stacked like
+  /* Featured: the bigger apps, full width above the groups. Stacked like
      the other cards on phones, with a few highlights under the description. */
   .apps.featured { grid-template-columns: 1fr; }
   .featured .app { grid-template-rows: auto auto auto auto 1fr; }
@@ -298,6 +308,27 @@
     .featured .desc     { grid-column: 2 / -1; grid-row: 2; }
     .featured .points   { grid-column: 2 / -1; grid-row: 3; }
     .featured .hosts    { grid-column: 2 / -1; grid-row: 4; }
+
+    /* A lone card at the end of a two-column group fills the row, laid out
+       like a featured card (without points) instead of leaving a gap. */
+    .apps:not(.featured) > .app:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto 1fr;
+      padding: 1rem 1.2rem 1rem 1rem;
+    }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .shot {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      height: 100%;
+      aspect-ratio: 16 / 10;
+      margin: 0 0.5rem 0 0;
+    }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .icon      { grid-column: 2; grid-row: 1; }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .card-link { grid-column: 3; grid-row: 1; }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .arrow     { grid-column: 4; grid-row: 1; }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .desc      { grid-column: 2 / -1; grid-row: 2; }
+    .apps:not(.featured) > .app:last-child:nth-child(odd) .hosts     { grid-column: 2 / -1; grid-row: 3; }
   }
 
   /* About: what these apps are, and how to get in touch, in one box. */
@@ -355,7 +386,7 @@
 
   <ul class="apps featured" aria-label="Featured">
     <li class="app" style="--accent: var(--sermon)">
-      <img class="shot" src="shots/sermon-studio-large.webp" alt="" width="960" height="600" decoding="async">
+      <img class="shot" src="shots/sermon-studio-large.webp?v=2130d3e644" alt="" width="960" height="600" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 11v2"/>
@@ -378,14 +409,16 @@
         <li>Hosted for churches by invite, or run it yourself</li>
       </ul>
       <div class="hosts">
-        <span class="host"><a href="https://sermon-studio.app">sermon-studio.app</a><span class="tag">Norsk</span><span class="tag">English</span></span>
-        <span class="host"><a href="https://demo.sermon-studio.app">demo.sermon-studio.app</a><span class="tag">Try it</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://sermon-studio.app">sermon-studio.app</a><span class="tags"><span class="tag">Norsk</span><span class="tag">English</span></span></span>
+          <span class="host"><a href="https://demo.sermon-studio.app">demo.sermon-studio.app</a><span class="tags"><span class="tag">Try it</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/sermon-studio" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--chores)">
-      <img class="shot" src="shots/chores-large.webp" alt="" width="960" height="600" decoding="async">
+      <img class="shot" src="shots/chores-large.webp?v=2d41285776" alt="" width="960" height="600" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 4.5h6a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-.5a1 1 0 0 1 1-1z"/>
@@ -406,9 +439,42 @@
         <li>Works with Home Assistant and a Kindle on the wall</li>
       </ul>
       <div class="hosts">
-        <span class="host"><a href="https://chores.apphub.casa">chores.apphub.casa</a><span class="tag">English</span></span>
-        <span class="host"><a href="https://ukepenger.apphub.casa">ukepenger.apphub.casa</a><span class="tag">Norsk</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://chores.apphub.casa">chores.apphub.casa</a><span class="tags"><span class="tag">English</span></span></span>
+          <span class="host"><a href="https://ukepenger.apphub.casa">ukepenger.apphub.casa</a><span class="tags"><span class="tag">Norsk</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/chores" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
+      </div>
+    </li>
+
+    <li class="app" style="--accent: var(--duty)">
+      <img class="shot" src="shots/dutyplan-large.webp?v=82f215c669" alt="" width="960" height="600" decoding="async">
+      <span class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="4" width="17" height="16" rx="2"/>
+          <path d="M3.5 9h17"/>
+          <path d="M3.5 14.5h7"/>
+          <path d="M9 9v11"/>
+          <path d="m12.5 15.5 1.8 1.8 3.5-3.6"/>
+        </svg>
+      </span>
+      <a class="card-link" href="https://dutyplan.sermon-studio.app"><span class="name">Dutyplan</span></a>
+      <span class="arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/>
+        </svg>
+      </span>
+      <p class="desc">Fair rotas for volunteer duties</p>
+      <ul class="points">
+        <li>People say what they can do, and when</li>
+        <li>A planner proposes an even rota, and says why</li>
+        <li>Lock what you like, adjust the rest by hand</li>
+      </ul>
+      <div class="hosts">
+        <span class="host-list">
+          <span class="host"><a href="https://dutyplan.sermon-studio.app">dutyplan.sermon-studio.app</a><span class="tags"><span class="tag">English</span><span class="tag">Norsk</span></span></span>
+        </span>
+        <a class="source" href="https://github.com/gunnaringe/dutyplan" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
   </ul>
@@ -416,7 +482,7 @@
   <h2 id="everyday">Everyday</h2>
   <ul class="apps" aria-labelledby="everyday">
     <li class="app" style="--accent: var(--clock)">
-      <img class="shot" src="shots/clock.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+      <img class="shot" src="shots/clock.webp?v=2273ccb701" alt="" width="640" height="400" loading="lazy" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/>
@@ -431,13 +497,15 @@
       </span>
       <p class="desc">World clock with a 24-hour planner, made for wall screens</p>
       <div class="hosts">
-        <span class="host"><a href="https://clock.apphub.casa">clock.apphub.casa</a></span>
+        <span class="host-list">
+          <span class="host"><a href="https://clock.apphub.casa">clock.apphub.casa</a></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/world-clock" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--whenever)">
-      <img class="shot" src="shots/whenever.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+      <img class="shot" src="shots/whenever.webp?v=b061c3cfde" alt="" width="640" height="400" loading="lazy" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3.5" y="5" width="17" height="15.5" rx="2"/>
@@ -455,14 +523,16 @@
       </span>
       <p class="desc">Find the day or time that suits most people, with one link to share</p>
       <div class="hosts">
-        <span class="host"><a href="https://whenever.apphub.casa">whenever.apphub.casa</a><span class="tag">English</span></span>
-        <span class="host"><a href="https://finn-tid.apphub.casa">finn-tid.apphub.casa</a><span class="tag">Norsk</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://whenever.apphub.casa">whenever.apphub.casa</a><span class="tags"><span class="tag">English</span></span></span>
+          <span class="host"><a href="https://finn-tid.apphub.casa">finn-tid.apphub.casa</a><span class="tags"><span class="tag">Norsk</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/whenever" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--time)">
-      <img class="shot" src="shots/time.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+      <img class="shot" src="shots/time.webp?v=5c89f843cc" alt="" width="640" height="400" loading="lazy" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9"/>
@@ -478,7 +548,9 @@
       </span>
       <p class="desc">Minimal world clock</p>
       <div class="hosts">
-        <span class="host"><a href="https://time.apphub.casa">time.apphub.casa</a><span class="tag">Norsk</span><span class="tag">English</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://time.apphub.casa">time.apphub.casa</a><span class="tags"><span class="tag">Norsk</span><span class="tag">English</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/time" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
@@ -488,8 +560,8 @@
   <ul class="apps" aria-labelledby="fun">
     <li class="app" style="--accent: var(--colors)">
       <picture>
-        <source srcset="shots/color.webp" media="(prefers-reduced-motion: reduce)">
-        <img class="shot" src="shots/color-anim.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+        <source srcset="shots/color.webp?v=0662935e42" media="(prefers-reduced-motion: reduce)">
+        <img class="shot" src="shots/color-anim.webp?v=0b411ad438" alt="" width="640" height="400" loading="lazy" decoding="async">
       </picture>
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -506,15 +578,17 @@
       </span>
       <p class="desc">Random color screen for kids' games</p>
       <div class="hosts">
-        <span class="host"><a href="https://color.apphub.casa">color.apphub.casa</a><span class="tag">Norsk</span><span class="tag">English</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://color.apphub.casa">color.apphub.casa</a><span class="tags"><span class="tag">Norsk</span><span class="tag">English</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/color" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--countdown)">
       <picture>
-        <source srcset="shots/countdown.webp" media="(prefers-reduced-motion: reduce)">
-        <img class="shot" src="shots/countdown-anim.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+        <source srcset="shots/countdown.webp?v=235820255d" media="(prefers-reduced-motion: reduce)">
+        <img class="shot" src="shots/countdown-anim.webp?v=af787de20c" alt="" width="640" height="400" loading="lazy" decoding="async">
       </picture>
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -532,13 +606,15 @@
       </span>
       <p class="desc">Full-screen countdown timer for kids</p>
       <div class="hosts">
-        <span class="host"><a href="https://countdown.apphub.casa">countdown.apphub.casa</a><span class="tag">Norsk</span><span class="tag">English</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://countdown.apphub.casa">countdown.apphub.casa</a><span class="tags"><span class="tag">Norsk</span><span class="tag">English</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/countdown" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--scores)">
-      <img class="shot" src="shots/poengblokka.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+      <img class="shot" src="shots/poengblokka.webp?v=a6e3868a96" alt="" width="640" height="400" loading="lazy" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="5" y="3.5" width="14" height="17" rx="2"/>
@@ -558,14 +634,16 @@
       </span>
       <p class="desc">Score keeping for card games, shared at the table with a QR code</p>
       <div class="hosts">
-        <span class="host"><a href="https://poengblokka.apphub.casa">poengblokka.apphub.casa</a><span class="tag">Norsk</span><span class="tag">English</span></span>
-        <span class="host"><a href="https://scorepad.apphub.casa">scorepad.apphub.casa</a></span>
+        <span class="host-list">
+          <span class="host"><a href="https://poengblokka.apphub.casa">poengblokka.apphub.casa</a><span class="tags"><span class="tag">Norsk</span><span class="tag">English</span></span></span>
+          <span class="host"><a href="https://scorepad.apphub.casa">scorepad.apphub.casa</a></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/scorepad" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
 
     <li class="app" style="--accent: var(--runes)">
-      <img class="shot" src="shots/runenavn.webp" alt="" width="640" height="400" loading="lazy" decoding="async">
+      <img class="shot" src="shots/runenavn.webp?v=8f426b379f" alt="" width="640" height="400" loading="lazy" decoding="async">
       <span class="icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M8.5 3.5v17"/>
@@ -581,7 +659,9 @@
       </span>
       <p class="desc">Your name written in runes</p>
       <div class="hosts">
-        <span class="host"><a href="https://runenavn.apphub.casa">runenavn.apphub.casa</a><span class="tag">Norsk</span></span>
+        <span class="host-list">
+          <span class="host"><a href="https://runenavn.apphub.casa">runenavn.apphub.casa</a><span class="tags"><span class="tag">Norsk</span></span></span>
+        </span>
         <a class="source" href="https://github.com/gunnaringe/rune-name" aria-label="source on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>source</a>
       </div>
     </li>
